@@ -1,0 +1,73 @@
+services:
+  airflow-init:
+    image: pipeline-airflow:1.0
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /opt/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
+    volumes:
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - ./secrets:/opt/airflow/secrets:ro
+  airflow-scheduler:
+    image: pipeline-airflow:1.0
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /opt/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
+    volumes:
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - ./secrets:/opt/airflow/secrets:ro
+  airflow-triggerer:
+    image: pipeline-airflow:1.0
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /opt/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
+    volumes:
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - ./secrets:/opt/airflow/secrets:ro
+  airflow-apiserver:
+    image: pipeline-airflow:1.0
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /opt/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
+    volumes:
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - ./secrets:/opt/airflow/secrets:ro
+  airflow-worker:
+    image: pipeline-airflow:1.0
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /opt/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
+    volumes:
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - ./secrets:/opt/airflow/secrets:ro
+  airflow-dag-processor:
+    image: pipeline-airflow:1.0
+    env_file:
+      - .env
+    environment:
+      PYTHONPATH: /opt/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
+    volumes:
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - ./secrets:/opt/airflow/secrets:ro

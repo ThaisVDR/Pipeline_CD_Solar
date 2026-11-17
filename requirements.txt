@@ -1,0 +1,7 @@
+# NÃO listamos o apache-airflow aqui: ele já vem na imagem oficial.
+# As versões exatas serão fixadas após os testes (pip freeze), nas fases 5 e 7.
+gspread>=6.0,<7
+google-auth>=2.0
+python-dotenv>=1.0
+PyYAML>=6.0
+pandas>=2.2

@@ -1,0 +1,44 @@
+# ===== Segredos e credenciais (NUNCA versionar) =====
+.env
+secrets/*
+!secrets/.gitkeep
+*service_account*.json
+*credentials*.json
+*client_secret*.json
+*.pem
+*.key
+
+# ===== Dados (podem conter dados pessoais) =====
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/history/*
+!data/history/.gitkeep
+data/logs/*
+!data/logs/.gitkeep
+*.csv
+*.parquet
+*.xlsx
+
+# ===== Logs e arquivos gerados pelo Airflow =====
+logs/*
+!logs/.gitkeep
+config/airflow.cfg
+airflow.db
+airflow-webserver.pid
+
+# ===== Python =====
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== Editor e sistema =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

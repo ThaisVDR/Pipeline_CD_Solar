@@ -1,0 +1,47 @@
+# Configuração NÃO sensível. Segredos ficam no .env.
+abas:
+  orcamentos: "Orçamentos"
+  status: "Orçamento/status"
+  indices: "IndicesRequeridos"
+
+pipeline:
+  timezone: "America/Cuiaba"
+  agendamento_cron: "0 6 * * *"
+
+status_validos:
+  - Análise de crédito
+  - Em negociação
+  - Fechamento
+  - Pendente
+  - Proposta emitida
+  - Proposta ganha
+  - Proposta perdida
+
+# Allowlist (LGPD). Fora dela, NADA vai ao Power BI.
+# EXCLUÍDAS de propósito: Nome, Cliente, Cliente telefone, Cliente CPF/CNPJ,
+# Integrador Fantasia/Razão Social/CNPJ, Usuário Responsável Orçamento, Usuário Criação.
+# Incluídos os consultores (necessários aos indicadores por consultor): CONFIRMAR com a empresa.
+colunas_autorizadas:
+  orcamentos:
+    - Código
+    - Tipo dimensionamento
+    - Data criação
+    - Data última modificação
+    - Fase
+    - Tensão
+    - Potência
+    - Valor
+    - Status
+    - Módulo
+    - Módulo quantidade
+    - Inversor
+    - Inversor quantidade
+    - Frete tipo
+    - Frete valor
+    - Tabela de preço
+    - Feira
+    - Integrador Cidade
+    - Integrador UF
+    - Integrador Consultor
+    - Distribuidor Consultor
+    - Distribuidor
