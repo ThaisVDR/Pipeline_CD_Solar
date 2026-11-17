@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import unicodedata
 from pathlib import Path
 
@@ -47,21 +48,39 @@ def obter_logger(nome: str) -> logging.Logger:
 
 
 def normalizar_nome(texto: str) -> str:
-    """'Data última modificação' -> 'data_ultima_modificacao'."""
+    """Uso INTERNO: 'Data última modificação' -> 'data_ultima_modificacao'."""
     t = unicodedata.normalize("NFKD", str(texto)).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-zA-Z0-9]+", "_", t.strip().lower()).strip("_")
+
+
+def nome_saida_orcamentos(cfg: dict) -> str:
+    """Nome do arquivo tratado. Padrão: 'Orçamentos.csv'."""
+    return cfg.get("arquivos_saida", {}).get("orcamentos", "Orçamentos.csv")
+
+
+def _temporario(destino: Path) -> Path:
+    # Soma ".tmp" ao nome inteiro: funciona com ou sem extensão.
+    return destino.with_name(destino.name + ".tmp")
 
 
 def gravar_csv_atomico(df, destino: Path) -> None:
     """Grava em temporário e renomeia: o Power BI nunca lê arquivo pela metade."""
     destino.parent.mkdir(parents=True, exist_ok=True)
-    tmp = destino.with_suffix(".tmp")
+    tmp = _temporario(destino)
     df.to_csv(tmp, index=False, encoding="utf-8-sig")
+    tmp.replace(destino)
+
+
+def copiar_atomico(origem: Path, destino: Path) -> None:
+    """Copia só o conteúdo (sem chmod/utime, que falham na pasta montada do Windows)."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    tmp = _temporario(destino)
+    shutil.copyfile(origem, tmp)
     tmp.replace(destino)
 
 
 def gravar_json(dados: dict, destino: Path) -> None:
     destino.parent.mkdir(parents=True, exist_ok=True)
-    tmp = destino.with_suffix(".tmp")
+    tmp = _temporario(destino)
     tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(destino)

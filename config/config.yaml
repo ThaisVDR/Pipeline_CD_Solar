@@ -8,6 +8,12 @@ pipeline:
   timezone: "America/Cuiaba"
   agendamento_cron: "0 6 * * *"
 
+arquivos_saida:
+  orcamentos: "Orçamentos.csv"      # sem extensão. Para CSV: "Orçamentos.csv"
+
+exportacao:
+  aplicar_allowlist: false      # false = todas as colunas; true = só as de colunas_autorizadas
+
 status_validos:
   - Análise de crédito
   - Em negociação
@@ -24,6 +30,7 @@ status_validos:
 colunas_autorizadas:
   orcamentos:
     - Código
+    - Nome
     - Tipo dimensionamento
     - Data criação
     - Data última modificação
@@ -38,10 +45,18 @@ colunas_autorizadas:
     - Inversor quantidade
     - Frete tipo
     - Frete valor
+    - Cliente
+    - Cliente telefone
+    - Cliente CPF/CNPJ
     - Tabela de preço
     - Feira
+    - Integrador Fantasia
+    - Integrador Razão Social
+    - Integrador CNPJ
     - Integrador Cidade
     - Integrador UF
     - Integrador Consultor
+    - Usuário Responsável Orçamento
+    - Usuário Criação
     - Distribuidor Consultor
     - Distribuidor
