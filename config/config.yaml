@@ -1,8 +1,6 @@
 # Configuração NÃO sensível. Segredos ficam no .env.
 abas:
   orcamentos: "Orçamentos"
-  status: "Orçamento/status"
-  indices: "IndicesRequeridos"
 
 pipeline:
   timezone: "America/Cuiaba"
