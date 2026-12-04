@@ -51,8 +51,6 @@ def extrair_tudo() -> dict:
 
     abas = {
         "orcamentos": os.environ.get("SHEET_ORCAMENTOS", cfg["abas"]["orcamentos"]),
-        "status": os.environ.get("SHEET_STATUS", cfg["abas"]["status"]),
-        "indices": os.environ.get("SHEET_INDICES", cfg["abas"]["indices"]),
     }
     resumo = {}
     for chave, nome in abas.items():
