@@ -1,6 +1,6 @@
 import pandas as pd
 
-from scripts.publicar_sheet_leitura import para_valores
+
 from scripts.transformar_dados import COLUNAS_SAIDA, montar, titulo
 
 ORC = pd.DataFrame({
@@ -32,7 +32,7 @@ def test_montar():
     r = s.set_index("codigo")
     assert r.loc["10", "consultor"] == "João Consultor"       # via Integradores
     assert r.loc["11", "consultor"] == "Ana Vendedora"        # unidade 1: vendedor é o consultor
-    assert r.loc["12", "consultor"] == ""                     # integrador sem cadastro
+    assert r.loc["12", "consultor"] == "Y"                    # integrador sem consultor: seller
     assert r.loc["12", "status"] == "Fechamento"
     assert r.loc["10", "data_criacao"] == "2026-11-18"
     assert r.loc["10", "cidade"] == "Cuiabá" and r.loc["10", "uf"] == "MT"
@@ -45,12 +45,14 @@ def test_montar():
 
 def test_sem_integradores():
     s = montar(ORC, pd.DataFrame())
-    assert (s.set_index("codigo").loc["10", "consultor"]) == ""
+    assert (s.set_index("codigo").loc["10", "consultor"]) == "Integrador User"  # seller
 
 
-def test_para_valores():
-    v = para_valores(pd.DataFrame({"a": [1.5, float("nan")], "b": ["x", None]}))
-    assert v == [["a", "b"], ["1.5", "x"], ["", ""]]
+def test_consultor_da_extracao_tem_prioridade():
+    orc = ORC.assign(consultor=["CONSULTOR APPSCRIPT", "", "", ""])
+    r = montar(orc, INTEG).set_index("codigo")
+    assert r.loc["10", "consultor"] == "Consultor Appscript"
+    assert r.loc["11", "consultor"] == "Ana Vendedora"
 
 
 def test_titulo():

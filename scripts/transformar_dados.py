@@ -60,6 +60,73 @@ def hash_cliente(cliente_id: str, nome: str) -> str:
     return hashlib.sha256(f"cdsolar|{chave}".encode("utf-8")).hexdigest()[:10]
 
 
+def consultor_responsavel(orc: pd.DataFrame) -> pd.Series:
+    """Consultor responsável de cada orçamento.
+
+    1. Coluna "consultor" do Sheet de extração (o Apps Script já aplica a regra abaixo), se preenchida.
+    2. Senão: unidade da distribuidora -> vendedor; outras -> consultor do integrador;
+       integrador sem consultor -> seller (vendedor_nome).
+    """
+    vazio = pd.Series("", index=orc.index)
+    vendedor = orc["vendedor_nome"] if "vendedor_nome" in orc.columns else vazio
+    do_integrador = orc["consultor_nome"] if "consultor_nome" in orc.columns else vazio
+    distribuidora = orc["unidade_id"].isin(UNIDADES_DISTRIBUIDORA)
+    calculado = do_integrador.where(~distribuidora, vendedor)
+    calculado = calculado.where(calculado.str.strip() != "", vendedor)
+    if "consultor" in orc.columns:
+        return orc["consultor"].where(orc["consultor"].str.strip() != "", calculado)
+    return calculado
+
+
+def registros(orc: pd.DataFrame, integ: pd.DataFrame) -> pd.DataFrame:
+    """Uma linha por orçamento com TODOS os campos tratados (inclui nome do cliente).
+
+    Usado pela sincronização do Sheet de leitura. NÃO grava em arquivo (tem dado pessoal).
+    """
+    orc = orc.apply(lambda c: c.astype(str).str.strip()).copy()
+    orc["id"] = _id(orc["id"])
+    orc["unidade_id"] = _id(orc.get("unidade_id", pd.Series("", index=orc.index)))
+    orc = orc.drop_duplicates(subset="id", keep="last")
+    cols_integ = ("consultor_nome", "cidade", "uf", "razao_social", "cnpj")
+    if integ is not None and not integ.empty and "unidade_id" in integ.columns:
+        integ = integ.apply(lambda c: c.astype(str).str.strip()).copy()
+        integ["unidade_id"] = _id(integ["unidade_id"])
+        integ = integ.drop_duplicates(subset="unidade_id", keep="last")
+        cols = ["unidade_id"] + [c for c in cols_integ if c in integ.columns]
+        orc = orc.merge(integ[cols], on="unidade_id", how="left", suffixes=("", "_integ"))
+    for c in cols_integ:
+        if c not in orc.columns:
+            orc[c] = ""
+    orc[list(cols_integ)] = orc[list(cols_integ)].fillna("")
+
+    def g(col):
+        return orc[col] if col in orc.columns else pd.Series("", index=orc.index)
+
+    r = pd.DataFrame({
+        "codigo": orc["id"],
+        "nome": g("nome"),
+        "criado": converter_data(orc["criado_em"]),
+        "modificado": converter_data(g("atualizado_em")),
+        "consultor": consultor_responsavel(orc).str.strip(),
+        "consultor_integrador": orc["consultor_nome"],
+        "status": g("status_nome"),
+        "valor": converter_numero(orc["valor"]).round(2),
+        "kwp": converter_numero(g("kwp")),
+        "cliente_nome": g("cliente_nome"),
+        "cliente_hash": [hash_cliente(i, n) for i, n in zip(g("cliente_id"), g("cliente_nome"))],
+        "integrador": g("unidade_nome"),
+        "razao_social": orc["razao_social"],
+        "cnpj": orc["cnpj"],
+        "cidade": orc["cidade"],
+        "uf": orc["uf"].str.upper(),
+        "regiao": g("regiao_nome"),
+        "origem": g("origem_nome"),
+        "motivo_perda": g("motivo_perda_tipo"),
+        "vendedor": g("vendedor_nome"),
+    })
+    return r[r["criado"].notna()].reset_index(drop=True)
+
+
 def montar(orc: pd.DataFrame, integ: pd.DataFrame) -> pd.DataFrame:
     """Lógica pura (sem arquivos), para facilitar os testes."""
     orc = orc.apply(lambda c: c.astype(str).str.strip()).copy()
@@ -83,8 +150,7 @@ def montar(orc: pd.DataFrame, integ: pd.DataFrame) -> pd.DataFrame:
             orc[c] = ""
     orc[["consultor_nome", "cidade", "uf"]] = orc[["consultor_nome", "cidade", "uf"]].fillna("")
 
-    distribuidora = orc["unidade_id"].isin(UNIDADES_DISTRIBUIDORA)
-    consultor = orc["consultor_nome"].where(~distribuidora, orc.get("vendedor_nome", ""))
+    consultor = consultor_responsavel(orc)
 
     criado = converter_data(orc["criado_em"])
     modificado = converter_data(orc.get("atualizado_em", pd.Series("", index=orc.index)))
