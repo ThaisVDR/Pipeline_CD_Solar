@@ -89,3 +89,10 @@ def test_layout_painel():
 def test_para_valores():
     v = para_valores(pd.DataFrame({"a": [1.5, float("nan")], "b": ["x", None]}))
     assert v == [["a", "b"], ["1.5", "x"], ["", ""]]
+
+
+def test_colunas_proibidas():
+    from scripts.publicar_sheet_leitura import colunas_proibidas
+    cab = ["Código", "Cliente", "Cliente telefone", "Cliente CPF/CNPJ", "Status"]
+    assert colunas_proibidas(cab) == [2, 3]
+    assert colunas_proibidas(["codigo", "status"]) == []

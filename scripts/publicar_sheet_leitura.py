@@ -30,6 +30,9 @@ log = utils.obter_logger("publicacao")
 ABA_STATUS = "Atualizacao"
 ABA_LOG = "Log_Sincronizacao"
 CAB_LOG = ["data_hora", "codigo", "tipo", "campo", "valor_anterior", "valor_novo"]
+# LGPD: colunas com dado pessoal que NÃO podem ficar no Sheet de leitura (compartilhado por link).
+# Se aparecerem (por exemplo, numa nova carga da base), são apagadas antes da sincronização.
+COLUNAS_PROIBIDAS = ["Cliente telefone", "Cliente CPF/CNPJ"]
 
 
 # ---------------------------------------------------------------- utilidades
@@ -173,6 +176,12 @@ LAYOUTS = {
         "opcao_escrita": "RAW",
     },
 }
+
+
+def colunas_proibidas(cab: list) -> list:
+    """Índices (base 0) das colunas de COLUNAS_PROIBIDAS presentes no cabeçalho."""
+    alvo = {normaliza(c) for c in COLUNAS_PROIBIDAS}
+    return [i for i, c in enumerate(cab) if normaliza(c) in alvo]
 
 
 def detectar_layout(cab: list) -> str:
@@ -341,6 +350,13 @@ def publicar(resumo=None) -> dict:
     valores = ws.get_all_values(value_render_option=ValueRenderOption.unformatted)
     if not valores or not any(str(v).strip() for v in valores[0]):
         raise RuntimeError(f"Aba '{nome_aba}' do Sheet de leitura sem cabeçalho: carregue a base antes.")
+    removidas = colunas_proibidas(valores[0])
+    if removidas:
+        nomes = [valores[0][i] for i in removidas]
+        for i in sorted(removidas, reverse=True):  # da direita para a esquerda
+            ws.delete_columns(i + 1)
+        log.info("LGPD: colunas removidas do Sheet de leitura: %s", nomes)
+        valores = ws.get_all_values(value_render_option=ValueRenderOption.unformatted)
     cab, linhas = valores[0], valores[1:]
 
     agora = datetime.now(fuso).strftime("%Y-%m-%d %H:%M:%S")
@@ -357,6 +373,8 @@ def publicar(resumo=None) -> dict:
         ws.insert_rows(r["novas"], row=2, value_input_option=opcao, inherit_from_before=False)
     # 3) Log e status.
     _gravar_log(planilha, r["log"])
+    if removidas:
+        r["resumo"] += " Colunas removidas (LGPD): " + ", ".join(nomes) + "."
     total = len(linhas) + r["inseridos"]
     status = [["ultima_atualizacao", "linhas", "resumo"], [agora, str(total), r["resumo"]]]
     escrever(_aba(planilha, ABA_STATUS, 2, 3), status)
