@@ -58,9 +58,9 @@ Se nenhuma coluna autorizada existir na planilha, a transformação para com err
 
 ## Ambiente de execução
 
-- **Isolamento:** o Docker Compose sobe Airflow, Postgres e Redis em containers separados da máquina. Só as portas `8080` (interface) e `5555` (Flower, opcional) são publicadas.
+- **Isolamento:** o Docker Compose sobe Airflow e Postgres em containers separados da máquina (modo simples, LocalExecutor, sem Redis). Só a porta `8080` (interface) é publicada.
 - **Imagem:** o `Dockerfile` instala as dependências como usuário `airflow`, não como root.
-- **Acesso:** o Postgres e o Redis não são publicados fora da rede do Compose.
+- **Acesso:** o Postgres não é publicado fora da rede do Compose.
 - **Escrita atômica:** todos os arquivos são gravados em temporário e renomeados, para que ninguém leia um arquivo pela metade.
 
 ## Antes de usar com dados reais

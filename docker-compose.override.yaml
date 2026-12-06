@@ -1,3 +1,4 @@
+# Imagem do projeto (Dockerfile) e pastas do pipeline montadas nos containers.
 services:
   airflow-init:
     image: pipeline-airflow:1.0
@@ -23,31 +24,7 @@ services:
       - ./scripts:/opt/airflow/scripts
       - ./data:/opt/airflow/data
       - ./secrets:/opt/airflow/secrets:ro
-  airflow-triggerer:
-    image: pipeline-airflow:1.0
-    env_file:
-      - .env
-    environment:
-      PYTHONPATH: /opt/airflow
-      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
-      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
-    volumes:
-      - ./scripts:/opt/airflow/scripts
-      - ./data:/opt/airflow/data
-      - ./secrets:/opt/airflow/secrets:ro
   airflow-apiserver:
-    image: pipeline-airflow:1.0
-    env_file:
-      - .env
-    environment:
-      PYTHONPATH: /opt/airflow
-      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
-      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
-    volumes:
-      - ./scripts:/opt/airflow/scripts
-      - ./data:/opt/airflow/data
-      - ./secrets:/opt/airflow/secrets:ro
-  airflow-worker:
     image: pipeline-airflow:1.0
     env_file:
       - .env
@@ -67,6 +44,14 @@ services:
       PYTHONPATH: /opt/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
       AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Cuiaba
+    volumes:
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - ./secrets:/opt/airflow/secrets:ro
+  airflow-cli:
+    image: pipeline-airflow:1.0
+    environment:
+      PYTHONPATH: /opt/airflow
     volumes:
       - ./scripts:/opt/airflow/scripts
       - ./data:/opt/airflow/data

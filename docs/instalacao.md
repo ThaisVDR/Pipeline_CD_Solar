@@ -81,6 +81,15 @@ docker compose up -d
 
 O Compose lê automaticamente o `docker-compose.override.yaml`, que troca a imagem por `pipeline-airflow:1.0` e monta as pastas `scripts/`, `data/` e `secrets/` nos containers.
 
+O Airflow roda em **modo simples** (`LocalExecutor`), pensado para um notebook: só sobem `postgres`, `airflow-apiserver`, `airflow-scheduler` (que também executa as tarefas) e `airflow-dag-processor`. Não há Redis, worker Celery, triggerer nem Flower. O `airflow-init` roda uma vez e encerra.
+
+Vindo da versão antiga (com Celery), derrube os containers que sobraram antes de subir:
+
+```bash
+docker compose down --remove-orphans
+docker compose up -d
+```
+
 Confira se tudo está saudável:
 
 ```bash
