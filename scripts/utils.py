@@ -84,3 +84,27 @@ def gravar_json(dados: dict, destino: Path) -> None:
     tmp = _temporario(destino)
     tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(destino)
+
+# ===== Google Sheets =====
+# Escopo de leitura e escrita: o pipeline lê o Sheet de extração e escreve no Sheet de leitura.
+# A conta de serviço deve ser LEITORA no de extração e EDITORA no de leitura.
+ESCOPOS_SHEETS = ["https://www.googleapis.com/auth/spreadsheets"]
+
+
+def caminho_credencial() -> Path:
+    candidatos = [
+        Path(os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "")),
+        BASE_DIR / "secrets" / "service_account.json",
+    ]
+    for c in candidatos:
+        if c.is_file():
+            return c
+    raise FileNotFoundError("Chave não encontrada em secrets/service_account.json")
+
+
+def cliente_sheets():
+    import gspread
+    from google.oauth2.service_account import Credentials
+
+    creds = Credentials.from_service_account_file(str(caminho_credencial()), scopes=ESCOPOS_SHEETS)
+    return gspread.authorize(creds)

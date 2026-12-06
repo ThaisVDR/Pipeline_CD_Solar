@@ -1,60 +1,26 @@
-# Configuração NÃO sensível. Segredos ficam no .env.
+# Configuração NÃO sensível. Segredos e IDs das planilhas ficam no .env.
 abas:
-  orcamentos: "Orçamentos"
+  orcamentos: "Orcamentos_API"   # Sheet de extração (Apps Script)
+  integradores: "Integradores"   # Sheet de extração (Apps Script)
+  leitura: "Orçamentos"          # Sheet de leitura (painel)
 
 pipeline:
   timezone: "America/Cuiaba"
-  agendamento_cron: "0 6 * * *"
+  agendamento_cron: "15 8,13 * * 1-6"
 
 arquivos_saida:
-  orcamentos: "Orçamentos.csv"      # sem extensão. Para CSV: "Orçamentos.csv"
+  orcamentos: "Orçamentos.csv"
 
-exportacao:
-  aplicar_allowlist: false      # false = todas as colunas; true = só as de colunas_autorizadas
-
+# Status do funil na API (id_status 19 a 26). Status fora da lista geram aviso no log.
 status_validos:
-  - Análise de crédito
-  - Em negociação
-  - Fechamento
   - Pendente
   - Proposta emitida
+  - Proposta apresentada
+  - Em negociação
+  - Análise de crédito
+  - Fechamento
   - Proposta ganha
   - Proposta perdida
 
-# Allowlist (LGPD). Fora dela, NADA vai ao Power BI.
-# EXCLUÍDAS de propósito: Nome, Cliente, Cliente telefone, Cliente CPF/CNPJ,
-# Integrador Fantasia/Razão Social/CNPJ, Usuário Responsável Orçamento, Usuário Criação.
-# Incluídos os consultores (necessários aos indicadores por consultor): CONFIRMAR com a empresa.
-colunas_autorizadas:
-  orcamentos:
-    - Código
-    - Nome
-    - Tipo dimensionamento
-    - Data criação
-    - Data última modificação
-    - Fase
-    - Tensão
-    - Potência
-    - Valor
-    - Status
-    - Módulo
-    - Módulo quantidade
-    - Inversor
-    - Inversor quantidade
-    - Frete tipo
-    - Frete valor
-    - Cliente
-    - Cliente telefone
-    - Cliente CPF/CNPJ
-    - Tabela de preço
-    - Feira
-    - Integrador Fantasia
-    - Integrador Razão Social
-    - Integrador CNPJ
-    - Integrador Cidade
-    - Integrador UF
-    - Integrador Consultor
-    - Usuário Responsável Orçamento
-    - Usuário Criação
-    - Distribuidor Consultor
-    - Distribuidor
+# LGPD: a saída (CSV e Sheet de leitura) tem só as colunas de COLUNAS_SAIDA em
+# scripts/transformar_dados.py. Nome do cliente vira hash (cliente_id); telefone e CPF não vêm da API.
